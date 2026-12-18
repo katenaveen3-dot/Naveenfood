@@ -1,0 +1,274 @@
+{
+  "entities": {
+    "UserPublic": {
+      "title": "UserPublic",
+      "description": "Publicly visible non-PII profile, role, and gamification summary for a FoodLoop user.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "role": {
+          "type": "string",
+          "enum": [
+            "donor_individual",
+            "donor_restaurant",
+            "ngo_receiver",
+            "individual_receiver",
+            "volunteer",
+            "event_organizer",
+            "admin"
+          ]
+        },
+        "organizationName": { "type": "string", "maxLength": 120 },
+        "city": { "type": "string", "maxLength": 80 },
+        "verified": { "type": "boolean" },
+        "suspended": { "type": "boolean" },
+        "points": { "type": "integer" },
+        "mealsShared": { "type": "integer" },
+        "deliveriesCompleted": { "type": "integer" },
+        "badges": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "role", "verified", "suspended", "points", "mealsShared", "deliveriesCompleted", "badges", "createdAt", "updatedAt"]
+    },
+    "UserPrivate": {
+      "title": "UserPrivate",
+      "description": "Isolated PII contact and address fields accessible only to the account owner and admins.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "address": { "type": "string", "maxLength": 240 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "updatedAt"]
+    },
+    "FoodDonation": {
+      "title": "FoodDonation",
+      "description": "Surplus food listing uploaded by an individual donor, restaurant, or event organizer.",
+      "type": "object",
+      "properties": {
+        "donorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "donorName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "donorType": { "type": "string", "enum": ["individual", "restaurant", "event"] },
+        "foodName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "description": { "type": "string", "minLength": 4, "maxLength": 600 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "category": { "type": "string", "enum": ["Cooked Meals", "Bakery & Bread", "Fresh Produce", "Packaged Pantry", "Dairy & Beverages", "Animal-Safe Surplus"] },
+        "dietaryType": { "type": "string", "enum": ["Vegetarian", "Vegan", "Non-Vegetarian"] },
+        "quantityKg": { "type": "number" },
+        "servings": { "type": "integer" },
+        "prepTime": { "type": "string", "maxLength": 64 },
+        "deadlineTime": { "type": "string", "maxLength": 64 },
+        "storageCondition": { "type": "string", "enum": ["Refrigerated (0-4C)", "Hot Held (>60C)", "Ambient Dry", "Frozen (<-18C)"] },
+        "areaLabel": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "allergens": { "type": "string", "maxLength": 200 },
+        "pricingType": { "type": "string", "enum": ["Free Donation", "Discounted Surplus"] },
+        "specialInstructions": { "type": "string", "maxLength": 300 },
+        "safetyChecked": { "type": "boolean" },
+        "isAnimalSuitable": { "type": "boolean" },
+        "status": {
+          "type": "string",
+          "enum": ["Available", "Requested", "Accepted", "Volunteer Assigned", "Collected", "Delivered", "Delivery Verified", "Cancelled", "Expired"]
+        },
+        "trackingId": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "assignedVolunteerUid": { "type": "string", "maxLength": 128 },
+        "assignedVolunteerName": { "type": "string", "maxLength": 120 },
+        "acceptedReceiverUid": { "type": "string", "maxLength": 128 },
+        "acceptedReceiverName": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "donorUid", "donorName", "donorType", "foodName", "description", "category",
+        "dietaryType", "quantityKg", "servings", "prepTime", "deadlineTime",
+        "storageCondition", "areaLabel", "lat", "lng", "pricingType",
+        "safetyChecked", "isAnimalSuitable", "status", "trackingId", "createdAt", "updatedAt"
+      ]
+    },
+    "TrackingEvent": {
+      "title": "TrackingEvent",
+      "description": "Immutable audit event on a donation rescue timeline.",
+      "type": "object",
+      "properties": {
+        "donationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "stage": { "type": "string", "enum": ["Food Listed", "Request Accepted", "Volunteer Assigned", "Food Collected", "Food Delivered", "Delivery Verified"] },
+        "note": { "type": "string", "maxLength": 300 },
+        "proofNote": { "type": "string", "maxLength": 300 },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["donationId", "stage", "note", "actorUid", "actorName", "createdAt"]
+    },
+    "FoodRequest": {
+      "title": "FoodRequest",
+      "description": "Request placed by an NGO or individual receiver (supports dignified anonymous requests).",
+      "type": "object",
+      "properties": {
+        "donationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "donorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "requesterUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "requesterDisplay": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "isAnonymousRequest": { "type": "boolean" },
+        "requestedServings": { "type": "integer" },
+        "notes": { "type": "string", "maxLength": 300 },
+        "status": { "type": "string", "enum": ["Pending", "Accepted", "Rejected", "Completed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["donationId", "donorUid", "requesterUid", "requesterDisplay", "isAnonymousRequest", "requestedServings", "status", "createdAt", "updatedAt"]
+    },
+    "CommunityFridge": {
+      "title": "CommunityFridge",
+      "description": "Registered community refrigerator hub with temperature and hours.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "locationType": { "type": "string", "enum": ["College", "Hostel", "Apartment Complex", "NGO Hub", "Community Center"] },
+        "addressLabel": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "operatingHours": { "type": "string", "maxLength": 80 },
+        "temperatureC": { "type": "number" },
+        "managerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "locationType", "addressLabel", "lat", "lng", "operatingHours", "temperatureC", "managerUid", "updatedAt"]
+    },
+    "FridgeInventoryItem": {
+      "title": "FridgeInventoryItem",
+      "description": "Food item stored inside a community refrigerator.",
+      "type": "object",
+      "properties": {
+        "fridgeId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "itemName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "category": { "type": "string", "maxLength": 60 },
+        "quantityText": { "type": "string", "maxLength": 60 },
+        "dietaryType": { "type": "string", "enum": ["Vegetarian", "Vegan", "Non-Vegetarian"] },
+        "expiresAt": { "type": "string", "maxLength": 64 },
+        "addedByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "status": { "type": "string", "enum": ["Available", "Claimed", "Expired"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fridgeId", "itemName", "category", "quantityText", "dietaryType", "expiresAt", "addedByUid", "status", "createdAt"]
+    },
+    "EventRescue": {
+      "title": "EventRescue",
+      "description": "Scheduled surplus food rescue operation for weddings, festivals, or corporate events.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 3, "maxLength": 140 },
+        "eventType": { "type": "string", "enum": ["Wedding", "Birthday Party", "College Festival", "Corporate Event", "Community Gathering"] },
+        "organizerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "organizerName": { "type": "string", "maxLength": 120 },
+        "eventDate": { "type": "string", "maxLength": 64 },
+        "expectedAttendance": { "type": "integer" },
+        "estimatedSurplusMeals": { "type": "integer" },
+        "locationLabel": { "type": "string", "maxLength": 180 },
+        "assignedNgoName": { "type": "string", "maxLength": 120 },
+        "assignedVolunteerName": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["Scheduled", "NGO Confirmed", "Volunteer Assigned", "Completed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "eventType", "organizerUid", "organizerName", "eventDate", "expectedAttendance", "estimatedSurplusMeals", "locationLabel", "status", "createdAt", "updatedAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "In-app notification targeted to a specific user.",
+      "type": "object",
+      "properties": {
+        "recipientUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "type": { "type": "string", "enum": ["request", "accepted", "volunteer", "urgent", "delivery", "achievement", "verification"] },
+        "title": { "type": "string", "maxLength": 120 },
+        "message": { "type": "string", "maxLength": 300 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientUid", "type", "title", "message", "read", "createdAt"]
+    },
+    "SafetyReport": {
+      "title": "SafetyReport",
+      "description": "User complaint or food-safety/fraud report reviewed by admins.",
+      "type": "object",
+      "properties": {
+        "reporterUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "targetType": { "type": "string", "enum": ["donation", "user", "fridge"] },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "reason": { "type": "string", "maxLength": 120 },
+        "details": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["Open", "Resolved", "Dismissed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterUid", "targetType", "targetId", "reason", "details", "status", "createdAt", "updatedAt"]
+    },
+    "AnimalShelter": {
+      "title": "AnimalShelter",
+      "description": "Verified animal shelter profile accepting suitable food ingredients.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "animalTypes": { "type": "string", "maxLength": 120 },
+        "requiredFood": { "type": "string", "maxLength": 200 },
+        "requiredKg": { "type": "number" },
+        "locationLabel": { "type": "string", "maxLength": 160 },
+        "managerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "verified": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "animalTypes", "requiredFood", "requiredKg", "locationLabel", "managerUid", "verified", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserPublic" },
+      "description": "Non-PII public profile and role metadata."
+    },
+    "/users/{userId}/private/info": {
+      "schema": { "$ref": "#/entities/UserPrivate" },
+      "description": "PII contact details isolated to account owner and admins."
+    },
+    "/donations/{donationId}": {
+      "schema": { "$ref": "#/entities/FoodDonation" },
+      "description": "Publicly discoverable food surplus listings."
+    },
+    "/donations/{donationId}/trackingEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/TrackingEvent" },
+      "description": "Verified rescue stage timeline events for a donation."
+    },
+    "/requests/{requestId}": {
+      "schema": { "$ref": "#/entities/FoodRequest" },
+      "description": "Private food requests between receiver and donor."
+    },
+    "/fridges/{fridgeId}": {
+      "schema": { "$ref": "#/entities/CommunityFridge" },
+      "description": "Registered community refrigerators."
+    },
+    "/fridges/{fridgeId}/inventory/{itemId}": {
+      "schema": { "$ref": "#/entities/FridgeInventoryItem" },
+      "description": "Current inventory inside a community refrigerator."
+    },
+    "/events/{eventId}": {
+      "schema": { "$ref": "#/entities/EventRescue" },
+      "description": "Scheduled event food rescue operations."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "User-scoped notifications."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/SafetyReport" },
+      "description": "User-submitted safety/fraud reports for admin review."
+    },
+    "/animalShelters/{shelterId}": {
+      "schema": { "$ref": "#/entities/AnimalShelter" },
+      "description": "Registered animal shelters."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "FoodLoop",
+  "description": "AI-powered food sharing and food waste reduction ecosystem connecting surplus food donors, NGOs, volunteers, community fridges, and animal shelters.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
